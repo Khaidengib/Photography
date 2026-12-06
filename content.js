@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------------
    CHANGE TEXT      Edit anything between quote marks ' ' or " " below.
                     Keep the quote marks, commas and brackets exactly as they are.
-   ADD A PHOTO      1. Upload the photo into the img folder, e.g. img/sunrise.jpg
+   ADD A PHOTO      1. Upload the photo into the same place as the other photos, e.g. sunrise.jpg
                        (JPG, about 2500 pixels on the long side, under 5 MB)
                     2. Add its name without .jpg, e.g. 'sunrise', to the photos
                        list of a collection below. Optional: add alt text at the bottom.
@@ -23,6 +23,8 @@ const SITE = {
 
   openingPhoto: 'clouds',            // the full-screen photo on the first page
   enterText: 'Enter',
+
+  imageFolder: '',                 // where the photos live: '' = main folder, 'img/' = an img folder
 
   about: {
     photo: 'fog',

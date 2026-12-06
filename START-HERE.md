@@ -3,7 +3,7 @@
 ## What is in this folder
 - index.html, base.css, core.js: the website itself. You never need to edit these.
 - content.js: THE ONLY FILE YOU EDIT. All words, collections and photo lists live here.
-- img/: your photos. Each photo has a full size file (sunrise.jpg) and an optional small copy (sunrise-t.jpg) that makes the site load faster.
+- The photos (closet.jpg, clouds.jpg ...) sit in the main folder next to these files. Each photo has a full size file (sunrise.jpg) and an optional small copy (sunrise-t.jpg) that makes the site load faster.
 - favicon.svg, apple-touch-icon.png, og.jpg: the little tab icon, the iPhone home-screen icon and the picture people see when you share your link.
 - vercel.json, robots.txt: settings for hosting. Leave them alone.
 
@@ -14,7 +14,7 @@
 4. Click Commit changes, then Commit changes again. In about 30 seconds the live site updates.
 
 ## Add a photo
-1. In your repository open the img folder, click Add file, then Upload files.
+1. In your repository's main page, click Add file, then Upload files.
 2. Drag in your photo. Name it with lowercase letters and no spaces, for example sunrise.jpg.
    Best size: about 2500 pixels on the long side, JPG, under 5 MB.
 3. Commit changes.

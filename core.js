@@ -4,13 +4,14 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let uid=0;
 const MARK=()=>`<svg class="mark" viewBox="-110 -110 220 220" fill="currentColor" aria-hidden="true"><mask id="m__U__" maskUnits="userSpaceOnUse" x="-100" y="-100" width="200" height="200"><circle r="88" fill="#fff"/><circle cx="3" r="79" fill="#000"/><path d="M0 0L110 -110L130 0Z" fill="#000"/></mask><rect x="-100" y="-100" width="200" height="200" mask="url(#m__U__)"/><path d="M36 -1H87.8V6H36Z"/><path d="M-34 -48H-20V48H-34Z M-41 -50H-13V-46H-41Z M-41 46H-13V50H-41Z"/><path d="M-21 2L61 -69L65.5 -64.5L-21 14Z"/><path d="M-9 -8L4 -16L40 48H24Z M18 46H47V50H18Z"/></svg>`.replace(/__U__/g,'u'+(++uid));
+const IMG=SITE.imageFolder==null?'img/':SITE.imageFolder;
 const S=window.Site={C:SITE.categories,ar:{},list:[],sig:null,strip:false,
  cat:s=>SITE.categories.find(c=>c.slug===s),
  cover:c=>c.cover||c.photos[0],
  alt:id=>(SITE.alts||{})[id]||'',
  pad:n=>String(n).padStart(2,'0'),rom:n=>['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][n]||String(n),
  esc,$,$$,
- pic(id,cls=''){return `<img class="pic ${cls}" style="--ar:${S.ar[id]||1}" src="img/${id}.jpg" alt="${esc(S.alt(id))}" data-id="${id}" decoding="async">`},
+ pic(id,cls=''){return `<img class="pic ${cls}" style="--ar:${S.ar[id]||1}" src="${IMG}${id}.jpg" alt="${esc(S.alt(id))}" data-id="${id}" decoding="async">`},
  /* group ids into rows. pattern = array of counts (repeats), else greedy fill to width W at row height H */
  group(ids,o){const rows=[];let i=0,k=0;
   if(o.pattern){while(i<ids.length){const n=o.pattern[k++%o.pattern.length];rows.push(ids.slice(i,i+n));i+=n}return rows}
@@ -29,12 +30,12 @@ const vw=document.createElement('dialog');vw.id='vw';
 vw.innerHTML='<img alt=""><button class="vx" aria-label="Close">Close</button><button class="vp" aria-label="Previous">&#8249;</button><button class="vn" aria-label="Next">&#8250;</button><div class="vc"></div><div class="vs"></div>';
 let vl=[],vi=0;
 function show(i){vi=(i+vl.length)%vl.length;const id=vl[vi],im=$('img',vw);
- im.style.opacity=0;im.onload=()=>{im.style.opacity=1};im.alt=S.alt(id);im.src=`img/${id}.jpg`;
+ im.style.opacity=0;im.onload=()=>{im.style.opacity=1};im.alt=S.alt(id);im.src=`${IMG}${id}.jpg`;
  $('.vc',vw).textContent=S.pad(vi+1)+' / '+S.pad(vl.length);
  $$('.vs img',vw).forEach((t,k)=>{t.classList.toggle('on',k===vi)});
- [1,-1].forEach(d=>{const j=(vi+d+vl.length)%vl.length;new Image().src=`img/${vl[j]}.jpg`})}
+ [1,-1].forEach(d=>{const j=(vi+d+vl.length)%vl.length;new Image().src=`${IMG}${vl[j]}.jpg`})}
 function openViewer(l,i){vl=l;vw.classList.toggle('hs',!!S.strip);
- $('.vs',vw).innerHTML=S.strip?l.map((id,k)=>`<img data-k="${k}" src="img/${id}-t.jpg" alt="">`).join(''):'';
+ $('.vs',vw).innerHTML=S.strip?l.map((id,k)=>`<img data-k="${k}" src="${IMG}${id}-t.jpg" alt="">`).join(''):'';
  show(Math.max(0,i));if(!vw.open)vw.showModal()}
 vw.addEventListener('click',e=>{const t=e.target;
  if(t.matches('.vx')||t===vw||(t.matches('img')&&t.parentNode===vw&&false))vw.close();
@@ -91,7 +92,7 @@ async function render(fade){
  if(fade)requestAnimationFrame(()=>m.classList.remove('out'));
 }
 function measure(){const ids=new Set(SITE.categories.flatMap(c=>c.photos));[SITE.openingPhoto,SITE.about.photo,(SITE.contact||{}).photo].forEach(i=>i&&ids.add(i));
- return Promise.all([...ids].map(id=>new Promise(r=>{const i=new Image();let tried=0;i.onload=()=>{S.ar[id]=i.naturalWidth/i.naturalHeight;r()};i.onerror=()=>{if(tried++)r();else i.src=`img/${id}.jpg`};i.src=`img/${id}-t.jpg`})))}
+ return Promise.all([...ids].map(id=>new Promise(r=>{const i=new Image();let tried=0;i.onload=()=>{S.ar[id]=i.naturalWidth/i.naturalHeight;r()};i.onerror=()=>{if(tried++)r();else i.src=`${IMG}${id}.jpg`};i.src=`${IMG}${id}-t.jpg`})))}
 async function init(){shell();await measure();await render(false);
  addEventListener('hashchange',()=>{if(vw.open)vw.close();render(true)});
  let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(Math.abs(innerWidth-lastW)>40){lastW=innerWidth;render(false)}},250)})}
