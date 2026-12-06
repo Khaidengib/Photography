@@ -67,13 +67,24 @@ function contact(m){const c=SITE.contact||{};
  m.innerHTML=`<section class="contact"><div class="cf"><h1>Contact</h1><p class="lead">${esc(c.intro)}</p>
  <form novalidate><label>Name<input name="n" autocomplete="name"></label><label>Email<input name="e" type="email" autocomplete="email"></label>
  <label>Topic<select name="t">${(c.topics||[]).map(t=>`<option>${esc(t)}</option>`).join('')}</select></label>
- <label>Message<textarea name="m" rows="5"></textarea></label><button type="submit">Send message</button><p class="st" role="status"></p></form>
+ <label>Message<textarea name="m" rows="5"></textarea></label><input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><button type="submit">Send message</button><p class="st" role="status"></p></form>
  <dl class="det">${rows.join('')}</dl></div><figure>${S.pic(c.photo||SITE.about.photo)}</figure></section>`;
  const f=$('form',m),st=$('.st',m);
  f.addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(f));
+  if(d.hp)return;
   if(!d.n.trim()||!/\S+@\S+\.\S+/.test(d.e)||!d.m.trim()){st.textContent='Please add your name, a valid email and a message.';return}
   const body=`${d.m}\n\n${d.n}\n${d.e}`,subj=`${d.t} - ${d.n}`;
-  const copy=()=>{const done=()=>st.firstChild.textContent='Copied. ';try{navigator.clipboard.writeText(`${subj}\n\n${body}`).then(done,()=>{})}catch(_){}};
+  const copy=()=>{const done=()=>{if(st.firstChild)st.firstChild.textContent='Copied. '};try{navigator.clipboard.writeText(`${subj}\n\n${body}`).then(done,()=>{})}catch(_){}};
+  if(c.formEndpoint&&(c.formKey||!/web3forms/.test(c.formEndpoint))){
+   const btn=$('button[type=submit]',f);btn.disabled=true;st.textContent='Sending...';
+   const payload={name:d.n,email:d.e,topic:d.t,message:d.m,subject:`${subj} (website)`,from_name:`${SITE.name} website`};
+   if(c.formKey)payload.access_key=c.formKey;
+   fetch(c.formEndpoint,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)})
+    .then(r=>r.json().catch(()=>({})).then(j=>{if(!r.ok||j.success===false||j.ok===false)throw new Error('send failed');return j}))
+    .then(()=>{f.reset();st.textContent='Thank you. Your message has been sent.'})
+    .catch(()=>{st.innerHTML=`Sorry, that did not send. ${SITE.email?'You can email '+esc(SITE.email)+' instead.':''} <button type="button">Copy message</button>`;$('button',st).onclick=copy})
+    .finally(()=>{btn.disabled=false});
+   return}
   st.innerHTML=SITE.email?'Your email app should open with the message ready. <button type="button">Copy message</button>':'Thank you. The email address is not set yet, so your message was not sent. <button type="button">Copy message</button>';
   $('button',st).onclick=copy;
   if(SITE.email)location.href=`mailto:${SITE.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`})}

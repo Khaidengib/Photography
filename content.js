@@ -45,7 +45,9 @@ const SITE = {
   contact: {
     photo: 'mist',
     intro: 'Portraits, commissions, collaborations and prints.',
-    topics: ['Portrait session', 'Commission', 'Collaboration', 'Print inquiry', 'Something else']
+    topics: ['Portrait session', 'Commission', 'Collaboration', 'Print inquiry', 'Something else'],
+    formEndpoint: 'https://api.web3forms.com/submit',   // leave '' to use the visitor's email app instead
+    formKey: ''                                        // paste your Web3Forms access key between the quotes
   },
 
   categories: [

@@ -114,7 +114,7 @@ function serialize(){
  const used=allIds(),alts={};Object.keys(S.alts).forEach(k=>{if(used.has(k)&&S.alts[k]&&S.alts[k].trim())alts[k]=S.alts[k].trim()});
  const o={name:S.name,instagram:S.instagram.replace(/^@/,''),email:S.email,phone:S.phone,location:S.location,openingPhoto:S.openingPhoto,enterText:S.enterText,imageFolder:S.imageFolder,
   about:{photo:S.about.photo,paragraphs:S.about.paragraphs.filter(p=>p.trim()),facts:S.about.facts.filter(f=>f[0].trim()||f[1].trim())},
-  contact:{photo:S.contact.photo,intro:S.contact.intro||'',topics:S.contact.topics.filter(t=>t.trim())},
+  contact:{photo:S.contact.photo,intro:S.contact.intro||'',topics:S.contact.topics.filter(t=>t.trim()),formEndpoint:S.contact.formEndpoint||((S.contact.formKey||'').trim()?'https://api.web3forms.com/submit':''),formKey:(S.contact.formKey||'').trim()},
   categories:S.categories.map(c=>({slug:c.slug,name:c.name,line:c.line,photos:c.photos,cover:c.cover||c.photos[0]})),alts};
  return HEADER+'const SITE = '+JSON.stringify(o,null,2)+';\n'}
 function validate(){
@@ -162,6 +162,9 @@ function vContact(){const c=S.contact;return `<h1>Contact</h1><p class="sub">Wha
  <label class="f">Instagram name (without @)<input data-path="instagram" value="${esc(S.instagram)}"></label>
  <label class="f">Sentence above the form<input data-path="contact.intro" value="${esc(c.intro||'')}"></label>
  <label class="f">Topics in the dropdown (one per line)<textarea data-topics>${esc(c.topics.join('\n'))}</textarea></label>
+ <h1 style="margin-top:1.4em">Send messages to my inbox</h1><p class="sub">Paste the access key from web3forms.com here and messages from your Contact page arrive straight in your email. Leave the key empty to use the visitor's email app instead.</p>
+ <label class="f">Web3Forms access key<input data-path="contact.formKey" value="${esc(c.formKey||'')}" placeholder="paste key here"></label>
+ <label class="f">Form address (leave as is)<input data-path="contact.formEndpoint" value="${esc(c.formEndpoint||'')}"></label>
  <label class="f">Photo<select data-path="contact.photo">${photoOptions(c.photo)}</select></label><div class="prev">${c.photo?imgTag(c.photo):''}</div>`}
 function vHome(){return `<h1>Home</h1><p class="sub">The first screen visitors see.</p>
  <label class="f">Your name<input data-path="name" value="${esc(S.name)}"></label>
