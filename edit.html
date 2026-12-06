@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#000000">
+<title>Editor | Khaiden Gibson</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Jost:wght@300;400&display=swap">
+<style>
+:root{--fg:#f1f1f1;--dim:#8a8a8a;--line:#262626;--disp:'Marcellus',Georgia,serif;--body:'Jost',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#000}
+body{background:#000;color:var(--fg);font-family:var(--body);font-weight:300;-webkit-font-smoothing:antialiased;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:1px solid #3a3a3a;cursor:pointer;padding:9px 14px;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;transition:background .25s,color .25s,border-color .25s}
+button:hover:not(:disabled){border-color:#fff}button:disabled{opacity:.3;cursor:default}
+a{color:inherit}
+header{position:sticky;top:0;z-index:10;background:#000;border-bottom:1px solid var(--line);padding:12px clamp(14px,3vw,40px);display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-family:var(--disp);letter-spacing:.3em;text-transform:uppercase;font-size:.9rem;margin-right:auto}
+.brand small{display:block;color:var(--dim);font-size:.62rem;letter-spacing:.3em;margin-top:3px;font-family:var(--body)}
+#status{font-size:.82rem;color:var(--dim);max-width:34em}#status.ok{color:#cfcfcf}#status.err{color:#ff8b8b}
+.pub{background:#fff;color:#000;border-color:#fff;font-weight:400}.pub:hover:not(:disabled){background:#000;color:#fff}
+.view{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);text-decoration:none;border-bottom:1px solid #333}
+nav{display:flex;gap:clamp(14px,3vw,34px);padding:0 clamp(14px,3vw,40px);overflow-x:auto;border-bottom:1px solid var(--line);position:sticky;top:var(--hh,64px);background:#000;z-index:9}
+nav button{border:0;border-bottom:1px solid transparent;padding:16px 0;color:var(--dim);white-space:nowrap}
+nav button.on{color:#fff;border-bottom-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:clamp(18px,4vw,44px) clamp(14px,3vw,40px) 18vh}
+h1{font-family:var(--disp);font-weight:400;font-size:clamp(1.6rem,3.4vw,2.4rem);letter-spacing:.08em;margin-bottom:.3em}
+.sub{color:var(--dim);margin-bottom:2em;line-height:1.7;max-width:46em}
+.card{border:1px solid var(--line);padding:clamp(14px,2.4vw,26px);margin-bottom:26px}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}.grow{flex:1 1 220px;min-width:0}
+.f{display:grid;gap:7px;font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
+.f input,.f select,.f textarea{font-size:1rem;letter-spacing:.02em;text-transform:none;background:transparent;border:0;border-bottom:1px solid #3a3a3a;border-radius:0;padding:8px 0;width:100%;outline:0}
+.f textarea{border:1px solid #2a2a2a;padding:10px;line-height:1.6;min-height:96px;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:#fff}.f select option{background:#111}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.danger{border-color:#7a2a2a;color:#ff9a9a}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:6px}
+.ph{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ph .im{background:#0b0b0b;height:170px;position:relative;overflow:hidden}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.ph.cover .im{outline:1px solid #fff}
+.pt{display:flex;gap:4px;flex-wrap:wrap}.pt button{padding:6px 8px;font-size:.7rem;letter-spacing:.06em;flex:1}
+.alt{font-size:.78rem;background:transparent;border:0;border-bottom:1px solid #2a2a2a;padding:5px 0;outline:0;width:100%}.alt:focus{border-color:#fff}
+.add{display:grid;place-items:center;min-height:170px;border:1px dashed #3a3a3a;color:var(--dim);cursor:pointer;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;transition:color .25s,border-color .25s;text-align:center;padding:10px}
+.add:hover{color:#fff;border-color:#fff}
+.prev{max-width:260px;background:#0b0b0b;margin-bottom:14px}.prev img{width:100%;height:auto}
+.step{counter-increment:s;margin:0 0 10px;line-height:1.7;color:#cfcfcf}
+ol{padding-left:1.3em;margin-bottom:1.4em;color:#cfcfcf;line-height:1.8}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:12px;align-items:end}
+@media(max-width:640px){.pair{grid-template-columns:1fr}.brand{width:100%}}
+</style></head><body>
+<header id="hd"><div class="brand">Khaiden Gibson<small>Website editor</small></div><div id="status" role="status"></div><a class="view" href="./" target="_blank" rel="noopener">View site</a><button class="pub" id="pub">Publish changes</button></header>
+<nav id="tabs"></nav>
+<main id="main"></main>
+<script src="content.js"></script>
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const cfg={repo:LS.get('kg_repo','Khaidengib/Photography'),branch:LS.get('kg_branch','main'),token:LS.get('kg_token','')};
+const HEADER=`/* ===========================================================================
+   KHAIDEN GIBSON PHOTOGRAPHY: SITE CONTENT
+   This file is written by the website editor (yoursite/edit). You can also
+   edit it by hand: change text between quote marks, keep commas and brackets.
+   =========================================================================== */
+`;
+let S,tab='collections',dirty=false,busy=false,confirmDel=-1,pending={},uploaded={};
+const TABS=[['collections','Collections'],['about','About'],['contact','Contact'],['home','Home'],['settings','Settings']];
+function norm(o){o=clone(o);o.about=o.about||{};o.about.paragraphs=o.about.paragraphs||[];o.about.facts=o.about.facts||[];o.contact=o.contact||{};o.contact.topics=o.contact.topics||[];o.alts=o.alts||{};o.categories=o.categories||[];if(o.imageFolder==null)o.imageFolder='';['name','instagram','email','phone','location','openingPhoto','enterText'].forEach(k=>{if(o[k]==null)o[k]=''});return o}
+S=norm(SITE);
+const folder=()=>S.imageFolder||'';
+/* ---------- helpers ---------- */
+function setStatus(m,c){const s=$('#status');s.textContent=m||'';s.className=c||''}
+function markDirty(){if(!dirty){dirty=true;setStatus('You have unpublished changes.')}}
+function setPath(o,p,v){const k=p.split('.');let t=o;for(let i=0;i<k.length-1;i++)t=t[k[i]];t[k[k.length-1]]=v}
+function allIds(){const s=new Set();S.categories.forEach(c=>c.photos.forEach(i=>s.add(i)));return s}
+function photoSrc(id){const p=pending[id]||uploaded[id];return p?p.url:folder()+id+'-t.jpg'}
+function imgTag(id){const f=esc(folder()+id);return `<img src="${esc(photoSrc(id))}" alt="" onerror="this.onerror=null;this.src='${f}.jpg'">`}
+function photoOptions(cur){const ids=[...allIds()];if(cur&&!ids.includes(cur))ids.push(cur);return ids.map(i=>`<option value="${esc(i)}"${i===cur?' selected':''}>${esc(i)}</option>`).join('')}
+function uniqueId(base){const used=allIds();Object.keys(pending).forEach(k=>used.add(k));Object.keys(uploaded).forEach(k=>used.add(k));let b=base.toLowerCase().replace(/\.[a-z0-9]+$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'photo';let id=b,n=1;while(used.has(id))id=b+'-'+(++n);return id}
+function renameId(a,b){S.categories.forEach(c=>{c.photos=c.photos.map(i=>i===a?b:i);if(c.cover===a)c.cover=b});['openingPhoto'].forEach(k=>{if(S[k]===a)S[k]=b});if(S.about.photo===a)S.about.photo=b;if(S.contact.photo===a)S.contact.photo=b;if(S.alts[a]!=null){S.alts[b]=S.alts[a];delete S.alts[a]}if(pending[a]){pending[b]=pending[a];delete pending[a]}}
+/* ---------- image processing ---------- */
+async function processFile(file){
+ const u=URL.createObjectURL(file);
+ const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('Could not read '+file.name+'. Use a JPG or PNG.'));i.src=u});
+ const w=img.naturalWidth,h=img.naturalHeight,long=Math.max(w,h);
+ const toBlob=(max,q)=>new Promise((res,rej)=>{const k=Math.min(1,max/long),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('Could not process '+file.name)),'image/jpeg',q)});
+ const keep=file.type==='image/jpeg'&&file.size<=5e6&&long<=3000;
+ const main=keep?file:await toBlob(2500,.92);
+ const thumb=await toBlob(480,.86);
+ URL.revokeObjectURL(u);
+ return{main,thumb,url:URL.createObjectURL(thumb)}}
+/* ---------- GitHub ---------- */
+const api=(p,o={})=>fetch('https://api.github.com/repos/'+cfg.repo+p,{...o,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+cfg.token,'X-GitHub-Api-Version':'2022-11-28',...(o.headers||{})}});
+async function errText(r){let m='';try{m=(await r.json()).message||''}catch(e){}
+ if(r.status===401)return 'GitHub did not accept the token. Open Settings and paste it again.';
+ if(r.status===403||r.status===404)return 'GitHub says no access ('+r.status+'). Check the repository name and that the token allows Contents: Read and write. '+m;
+ if(r.status===409||r.status===422)return 'GitHub could not save that ('+r.status+'): '+m+' Try Publish again.';
+ return 'GitHub error '+r.status+': '+m}
+async function getFile(path){const r=await api('/contents/'+path.split('/').map(encodeURIComponent).join('/')+'?ref='+encodeURIComponent(cfg.branch));if(r.status===404)return null;if(!r.ok)throw new Error(await errText(r));return r.json()}
+async function putFile(path,b64,msg,sha){const body={message:msg,content:b64,branch:cfg.branch};if(sha)body.sha=sha;const r=await api('/contents/'+path.split('/').map(encodeURIComponent).join('/'),{method:'PUT',body:JSON.stringify(body)});if(!r.ok)throw new Error(await errText(r));return r.json()}
+const b64Text=t=>{const by=new TextEncoder().encode(t);let s='';for(let i=0;i<by.length;i++)s+=String.fromCharCode(by[i]);return btoa(s)};
+const textB64=b=>new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const b64Blob=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(new Error('Could not read a photo'));r.readAsDataURL(blob)});
+async function loadFresh(){
+ if(!cfg.token)return;setStatus('Loading your latest content…');
+ try{const f=await getFile('content.js');if(!f){setStatus('content.js was not found in that repository.','err');return}
+  const o=new Function(textB64(f.content)+';return SITE;')();S=norm(o);dirty=false;setStatus('Loaded the latest version.','ok');render()}
+ catch(e){setStatus(e.message,'err')}}
+/* ---------- serialize + validate ---------- */
+function serialize(){
+ const used=allIds(),alts={};Object.keys(S.alts).forEach(k=>{if(used.has(k)&&S.alts[k]&&S.alts[k].trim())alts[k]=S.alts[k].trim()});
+ const o={name:S.name,instagram:S.instagram.replace(/^@/,''),email:S.email,phone:S.phone,location:S.location,openingPhoto:S.openingPhoto,enterText:S.enterText,imageFolder:S.imageFolder,
+  about:{photo:S.about.photo,paragraphs:S.about.paragraphs.filter(p=>p.trim()),facts:S.about.facts.filter(f=>f[0].trim()||f[1].trim())},
+  contact:{photo:S.contact.photo,intro:S.contact.intro||'',topics:S.contact.topics.filter(t=>t.trim())},
+  categories:S.categories.map(c=>({slug:c.slug,name:c.name,line:c.line,photos:c.photos,cover:c.cover||c.photos[0]})),alts};
+ return HEADER+'const SITE = '+JSON.stringify(o,null,2)+';\n'}
+function validate(){
+ if(!S.name.trim())return 'Add your name on the Home tab.';
+ if(S.email.trim()&&!/^\S+@\S+\.\S+$/.test(S.email.trim()))return 'The email address on the Contact tab does not look right.';
+ if(!S.categories.length)return 'Keep at least one collection.';
+ for(const c of S.categories){if(!c.name.trim())return 'Every collection needs a name.';if(!c.photos.length)return '"'+c.name+'" has no photos. Add one or delete the collection.'}
+ const slugs=S.categories.map(c=>c.slug);if(new Set(slugs).size!==slugs.length)return 'Two collections share a web address. Rename one.';
+ return ''}
+async function publish(){
+ if(busy)return;
+ if(!cfg.token){tab='settings';render();setStatus('Add your GitHub token first (steps below).','err');return}
+ const e=validate();if(e){setStatus(e,'err');return}
+ S.categories.forEach(c=>{if(c._new){c.slug=slugFor(c.name);delete c._new}});
+ busy=true;$('#pub').disabled=true;
+ try{
+  for(const id of Object.keys(pending)){let nid=id,n=1;while(await getFile(folder()+nid+'.jpg')){n++;nid=id.replace(/-\d+$/,'')+'-'+n}if(nid!==id)renameId(id,nid)}
+  const ids=Object.keys(pending);let k=0;
+  for(const id of ids){setStatus('Uploading photo '+(++k)+' of '+ids.length+'…');const p=pending[id];
+   await putFile(folder()+id+'.jpg',await b64Blob(p.main),'Add photo '+id);await putFile(folder()+id+'-t.jpg',await b64Blob(p.thumb),'Add thumbnail '+id);
+   uploaded[id]=p;delete pending[id]}
+  setStatus('Publishing your changes…');
+  const cur=await getFile('content.js');
+  await putFile('content.js',b64Text(serialize()),'Update site from editor',cur&&cur.sha);
+  dirty=false;setStatus('Published. Your site updates in about 30 seconds.','ok');
+ }catch(err){setStatus(err.message||String(err),'err')}
+ busy=false;$('#pub').disabled=false;render()}
+/* ---------- views ---------- */
+function vCollections(){return `<h1>Collections</h1><p class="sub">Each collection is a page on your site. The star marks the photo shown for it on the gallery carousel. Use the arrows to reorder.</p>`+
+ S.categories.map((c,i)=>`<section class="card"><div class="row"><label class="f grow">Name<input data-path="categories.${i}.name" value="${esc(c.name)}"></label><label class="f grow">Short line<input data-path="categories.${i}.line" value="${esc(c.line)}"></label></div>
+ <div class="tools"><button data-act="cup" data-i="${i}"${i===0?' disabled':''}>Move up</button><button data-act="cdown" data-i="${i}"${i===S.categories.length-1?' disabled':''}>Move down</button>${confirmDel===i?`<button class="danger" data-act="cdel2" data-i="${i}">Yes, delete it</button><button data-act="cdelno">Keep it</button>`:`<button data-act="cdel" data-i="${i}">Delete collection</button>`}</div>
+ <div class="photos">${c.photos.map((id,j)=>`<figure class="ph${c.cover===id?' cover':''}"><div class="im">${imgTag(id)}</div><div class="pt"><button data-act="pl" data-i="${i}" data-j="${j}"${j===0?' disabled':''} aria-label="Move earlier">&#9664;</button><button data-act="pr" data-i="${i}" data-j="${j}"${j===c.photos.length-1?' disabled':''} aria-label="Move later">&#9654;</button><button data-act="star" data-i="${i}" data-j="${j}">${c.cover===id?'&#9733; Cover':'&#9734; Cover'}</button><button data-act="prem" data-i="${i}" data-j="${j}" aria-label="Remove from collection">&#10005;</button></div><input class="alt" data-alt="${esc(id)}" placeholder="Describe this photo" value="${esc(S.alts[id]||'')}"></figure>`).join('')}
+ <label class="add"><input type="file" accept="image/*" multiple hidden data-add="${i}">+ Add photos</label></div></section>`).join('')+`<button data-act="cadd">+ New collection</button>`}
+function vAbout(){const a=S.about;return `<h1>About</h1><p class="sub">The text on your About page. The first paragraph is shown larger.</p>
+ <label class="f">Photo<select data-path="about.photo">${photoOptions(a.photo)}</select></label><div class="prev">${a.photo?imgTag(a.photo):''}</div>
+ ${a.paragraphs.map((p,i)=>`<label class="f">Paragraph ${i+1}<textarea data-path="about.paragraphs.${i}">${esc(p)}</textarea></label><div class="tools"><button data-act="apdel" data-i="${i}">Remove paragraph ${i+1}</button></div>`).join('')}
+ <div class="tools"><button data-act="apadd">+ Add paragraph</button></div>
+ <h1 style="margin-top:1.6em">Details list</h1><p class="sub">The small list under your text, such as School or Athletics.</p>
+ ${a.facts.map((f,i)=>`<div class="pair"><label class="f">Label<input data-path="about.facts.${i}.0" value="${esc(f[0])}"></label><label class="f">Text<input data-path="about.facts.${i}.1" value="${esc(f[1])}"></label><div class="tools"><button data-act="fdel" data-i="${i}">Remove</button></div></div>`).join('')}
+ <div class="tools"><button data-act="fadd">+ Add detail</button></div>`}
+function vContact(){const c=S.contact;return `<h1>Contact</h1><p class="sub">What visitors see on the Contact page. The form opens an email to the address below.</p>
+ <label class="f">Email address<input type="email" data-path="email" value="${esc(S.email)}"></label>
+ <label class="f">Phone (optional)<input data-path="phone" value="${esc(S.phone)}"></label>
+ <label class="f">Location (optional, e.g. Based in Dallas)<input data-path="location" value="${esc(S.location)}"></label>
+ <label class="f">Instagram name (without @)<input data-path="instagram" value="${esc(S.instagram)}"></label>
+ <label class="f">Sentence above the form<input data-path="contact.intro" value="${esc(c.intro||'')}"></label>
+ <label class="f">Topics in the dropdown (one per line)<textarea data-topics>${esc(c.topics.join('\n'))}</textarea></label>
+ <label class="f">Photo<select data-path="contact.photo">${photoOptions(c.photo)}</select></label><div class="prev">${c.photo?imgTag(c.photo):''}</div>`}
+function vHome(){return `<h1>Home</h1><p class="sub">The first screen visitors see.</p>
+ <label class="f">Your name<input data-path="name" value="${esc(S.name)}"></label>
+ <label class="f">Word under your name<input data-path="enterText" value="${esc(S.enterText)}"></label>
+ <label class="f">Opening photo<select data-path="openingPhoto">${photoOptions(S.openingPhoto)}</select></label><div class="prev">${S.openingPhoto?imgTag(S.openingPhoto):''}</div>`}
+function vSettings(){return `<h1>Settings</h1><p class="sub">The editor saves straight to your GitHub repository, and Vercel then updates your site. It needs a personal access token, which works like a password for this one repository. It is saved only in this browser, so do this on your own devices.</p>
+ <label class="f">Repository (owner/name)<input id="s-repo" value="${esc(cfg.repo)}"></label>
+ <label class="f">Branch<input id="s-branch" value="${esc(cfg.branch)}"></label>
+ <label class="f">GitHub token<input id="s-token" type="password" autocomplete="off" placeholder="${cfg.token?'Saved in this browser. Paste a new one to replace it.':'github_pat_...'}"></label>
+ <div class="tools"><button data-act="ssave">Save settings</button><button data-act="stest">Test connection</button><button data-act="sload">Load latest from GitHub</button><button class="danger" data-act="sout">Sign out</button></div>
+ <h1 style="margin-top:1.6em">How to make a token</h1>
+ <ol><li>Go to github.com and open Settings (your profile picture, top right), then Developer settings.</li><li>Click Personal access tokens, then Fine-grained tokens, then Generate new token.</li><li>Name it "Website editor". Set Expiration to 1 year.</li><li>Under Repository access choose Only select repositories, and pick your Photography repository.</li><li>Under Permissions, open Repository permissions, find Contents, and set it to Read and write.</li><li>Click Generate token, copy it, paste it above, and click Save settings.</li></ol>
+ <p class="sub">Never share the token or paste it into a chat. If it leaks, delete it on that same GitHub page.</p>`}
+function render(){
+ $('#tabs').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('');
+ const v={collections:vCollections,about:vAbout,contact:vContact,home:vHome,settings:vSettings}[tab]();$('#main').innerHTML=v;
+ const h=$('#hd').offsetHeight;document.documentElement.style.setProperty('--hh',h+'px')}
+/* ---------- events ---------- */
+const move=(a,i,d)=>{const j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]};
+function slugFor(name){let b=name.toLowerCase().replace(/[^a-z]/g,'')||'collection';if(['home','gallery','about','contact'].includes(b))b+='s';let s=b,n=1;const u=S.categories.map(c=>c.slug);while(u.includes(s))s=b+(++n);return s}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-tab],[data-act]');if(!t)return;
+ if(t.dataset.tab){tab=t.dataset.tab;confirmDel=-1;render();window.scrollTo(0,0);return}
+ const a=t.dataset.act,i=+t.dataset.i,j=+t.dataset.j,C=S.categories[i];
+ if(a==='cup'){move(S.categories,i,-1)}else if(a==='cdown'){move(S.categories,i,1)}
+ else if(a==='cdel'){confirmDel=i;render();return}else if(a==='cdelno'){confirmDel=-1;render();return}
+ else if(a==='cdel2'){S.categories.splice(i,1);confirmDel=-1}
+ else if(a==='cadd'){S.categories.push({slug:slugFor('new'),name:'New collection',line:'',photos:[],cover:'',_new:true})}
+ else if(a==='pl'){move(C.photos,j,-1)}else if(a==='pr'){move(C.photos,j,1)}
+ else if(a==='star'){C.cover=C.photos[j]}
+ else if(a==='prem'){const id=C.photos[j];C.photos.splice(j,1);if(C.cover===id)C.cover=C.photos[0]||'';if(pending[id]&&!allIds().has(id)){URL.revokeObjectURL(pending[id].url);delete pending[id]}}
+ else if(a==='apadd'){S.about.paragraphs.push('')}else if(a==='apdel'){S.about.paragraphs.splice(i,1)}
+ else if(a==='fadd'){S.about.facts.push(['',''])}else if(a==='fdel'){S.about.facts.splice(i,1)}
+ else if(a==='ssave'){const r=$('#s-repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),b=$('#s-branch').value.trim()||'main',tk=$('#s-token').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(r)){setStatus('The repository should look like Khaidengib/Photography.','err');return}
+  cfg.repo=r;cfg.branch=b;LS.set('kg_repo',r);LS.set('kg_branch',b);if(tk){cfg.token=tk;LS.set('kg_token',tk)}
+  setStatus('Settings saved in this browser.','ok');render();return}
+ else if(a==='stest'){if(!cfg.token){setStatus('Paste your token and click Save settings first.','err');return}
+  setStatus('Testing…');api('').then(async r=>{if(!r.ok)throw new Error(await errText(r));const j=await r.json();setStatus(j.permissions&&j.permissions.push?'Connected to '+j.full_name+'. You can publish.':'Connected, but this token cannot write. Set Contents to Read and write.',j.permissions&&j.permissions.push?'ok':'err')}).catch(x=>setStatus(x.message,'err'));return}
+ else if(a==='sload'){if(dirty&&!confirm('Replace your unpublished changes with the latest published version?'))return;loadFresh();return}
+ else if(a==='sout'){cfg.token='';LS.del('kg_token');setStatus('Signed out. The token was removed from this browser.','ok');render();return}
+ else return;
+ markDirty();render()});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.path){setPath(S,t.dataset.path,t.value);markDirty()}
+ else if(t.dataset.alt){S.alts[t.dataset.alt]=t.value;markDirty()}
+ else if('topics' in t.dataset){S.contact.topics=t.value.split('\n');markDirty()}});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.tagName==='SELECT'&&t.dataset.path){render();return}
+ if(t.dataset.add!=null){const C=S.categories[+t.dataset.add],files=[...t.files];t.value='';if(!files.length)return;
+  let n=0;for(const f of files){setStatus('Preparing photo '+(++n)+' of '+files.length+'…');
+   try{const p=await processFile(f),id=uniqueId(f.name);pending[id]=p;C.photos.push(id);if(!C.cover)C.cover=id}catch(x){setStatus(x.message,'err');render();return}}
+  markDirty();setStatus(files.length+' photo'+(files.length>1?'s':'')+' added. Click Publish changes to put them on your site.');render()}});
+$('#pub').addEventListener('click',publish);
+addEventListener('beforeunload',e=>{if(dirty||Object.keys(pending).length){e.preventDefault();e.returnValue=''}});
+render();if(cfg.token)loadFresh();else{tab='settings';render();setStatus('Welcome. Add your GitHub token below to start editing.')}
+})();
+</script></body></html>
