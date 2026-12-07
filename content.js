@@ -10,7 +10,7 @@ const SITE = {
   "phone": "",
   "location": "",
   "openingPhoto": "clouds",
-  "enterText": "Enter Copyright © 2026 Khaiden Gibson. All rights reserved.",
+  "enterText": "© 2026 Khaiden Gibson. All rights reserved. All photographs on this site are protected by copyright law and may not be copied, downloaded, or used without written permission.",
   "imageFolder": "",
   "about": {
     "photo": "fog",
