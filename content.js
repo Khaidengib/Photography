@@ -9,7 +9,7 @@ const SITE = {
   "email": "khaidengib@outlook.com",
   "phone": "",
   "location": "",
-  "openingPhoto": "spot",
+  "openingPhoto": "clouds",
   "enterText": "",
   "imageFolder": "",
   "copyright": "© {year} Khaiden Gibson. All rights reserved.",
