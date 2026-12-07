@@ -11,6 +11,8 @@ const SITE = {
   "location": "",
   "openingPhoto": "clouds",
   "enterText": "© 2026 Khaiden Gibson. All photographs are protected by copyright.",
+  "copyright": "\u00a9 {year} Khaiden Gibson. All rights reserved.",
+  "pages": [],
   "imageFolder": "",
   "about": {
     "photo": "fog",

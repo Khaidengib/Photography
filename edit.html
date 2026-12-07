@@ -48,6 +48,7 @@ h1{font-family:var(--disp);font-weight:400;font-size:clamp(1.6rem,3.4vw,2.4rem);
 ol{padding-left:1.3em;margin-bottom:1.4em;color:#cfcfcf;line-height:1.8}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;gap:12px;align-items:end}
 @media(max-width:640px){.pair{grid-template-columns:1fr}.brand{width:100%}}
+.blk{border:1px solid #2a2a2a;padding:14px;margin:12px 0}.bk{display:block;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}.add.inl{display:inline-grid;min-height:0;padding:9px 14px}.addrow{align-items:center}
 </style></head><body>
 <header id="hd"><div class="brand">Khaiden Gibson<small>Website editor</small></div><div id="status" role="status"></div><a class="view" href="./" target="_blank" rel="noopener">View site</a><button class="pub" id="pub">Publish changes</button></header>
 <nav id="tabs"></nav>
@@ -67,20 +68,23 @@ const HEADER=`/* ===============================================================
    =========================================================================== */
 `;
 let S,tab='collections',dirty=false,busy=false,confirmDel=-1,pending={},uploaded={};
-const TABS=[['collections','Collections'],['about','About'],['contact','Contact'],['home','Home'],['settings','Settings']];
-function norm(o){o=clone(o);o.about=o.about||{};o.about.paragraphs=o.about.paragraphs||[];o.about.facts=o.about.facts||[];o.contact=o.contact||{};o.contact.topics=o.contact.topics||[];o.alts=o.alts||{};o.categories=o.categories||[];if(o.imageFolder==null)o.imageFolder='';['name','instagram','email','phone','location','openingPhoto','enterText'].forEach(k=>{if(o[k]==null)o[k]=''});return o}
+const TABS=[['collections','Collections'],['pages','Pages'],['about','About'],['contact','Contact'],['home','Home'],['settings','Settings']];
+const RESERVED=['home','gallery','about','contact','edit'];
+function norm(o){o=clone(o);o.about=o.about||{};o.about.paragraphs=o.about.paragraphs||[];o.about.facts=o.about.facts||[];o.contact=o.contact||{};o.contact.topics=o.contact.topics||[];o.alts=o.alts||{};o.categories=o.categories||[];o.pages=o.pages||[];o.copyright=o.copyright||'';o.about.extra=o.about.extra||[];o.contact.extra=o.contact.extra||[];o.categories.forEach(c=>{c.extra=c.extra||[];c.note=c.note||''});o.pages.forEach(p=>{p.blocks=p.blocks||[];if(p.menu==null)p.menu=true});if(o.imageFolder==null)o.imageFolder='';['name','instagram','email','phone','location','openingPhoto','enterText'].forEach(k=>{if(o[k]==null)o[k]=''});return o}
 S=norm(SITE);
 const folder=()=>S.imageFolder||'';
 /* ---------- helpers ---------- */
 function setStatus(m,c){const s=$('#status');s.textContent=m||'';s.className=c||''}
 function markDirty(){if(!dirty){dirty=true;setStatus('You have unpublished changes.')}}
 function setPath(o,p,v){const k=p.split('.');let t=o;for(let i=0;i<k.length-1;i++)t=t[k[i]];t[k[k.length-1]]=v}
-function allIds(){const s=new Set();S.categories.forEach(c=>c.photos.forEach(i=>s.add(i)));return s}
+function allBlocks(){return [S.about.extra,S.contact.extra].concat(S.categories.map(c=>c.extra),S.pages.map(p=>p.blocks))}
+function allIds(){const s=new Set();S.categories.forEach(c=>c.photos.forEach(i=>s.add(i)));allBlocks().forEach(a=>a.forEach(b=>{if(b.type==='photo'&&b.id)s.add(b.id)}));return s}
+function getPath(o,p){return p.split('.').reduce((t,k)=>t[k],o)}
 function photoSrc(id){const p=pending[id]||uploaded[id];return p?p.url:folder()+id+'-t.jpg'}
 function imgTag(id){const f=esc(folder()+id);return `<img src="${esc(photoSrc(id))}" alt="" onerror="this.onerror=null;this.src='${f}.jpg'">`}
 function photoOptions(cur){const ids=[...allIds()];if(cur&&!ids.includes(cur))ids.push(cur);return ids.map(i=>`<option value="${esc(i)}"${i===cur?' selected':''}>${esc(i)}</option>`).join('')}
 function uniqueId(base){const used=allIds();Object.keys(pending).forEach(k=>used.add(k));Object.keys(uploaded).forEach(k=>used.add(k));let b=base.toLowerCase().replace(/\.[a-z0-9]+$/,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'photo';let id=b,n=1;while(used.has(id))id=b+'-'+(++n);return id}
-function renameId(a,b){S.categories.forEach(c=>{c.photos=c.photos.map(i=>i===a?b:i);if(c.cover===a)c.cover=b});['openingPhoto'].forEach(k=>{if(S[k]===a)S[k]=b});if(S.about.photo===a)S.about.photo=b;if(S.contact.photo===a)S.contact.photo=b;if(S.alts[a]!=null){S.alts[b]=S.alts[a];delete S.alts[a]}if(pending[a]){pending[b]=pending[a];delete pending[a]}}
+function renameId(a,b){S.categories.forEach(c=>{c.photos=c.photos.map(i=>i===a?b:i);if(c.cover===a)c.cover=b});['openingPhoto'].forEach(k=>{if(S[k]===a)S[k]=b});allBlocks().forEach(x=>x.forEach(bl=>{if(bl.type==='photo'&&bl.id===a)bl.id=b}));if(S.about.photo===a)S.about.photo=b;if(S.contact.photo===a)S.contact.photo=b;if(S.alts[a]!=null){S.alts[b]=S.alts[a];delete S.alts[a]}if(pending[a]){pending[b]=pending[a];delete pending[a]}}
 /* ---------- image processing ---------- */
 async function processFile(file){
  const u=URL.createObjectURL(file);
@@ -110,12 +114,15 @@ async function loadFresh(){
   const o=new Function(textB64(f.content)+';return SITE;')();S=norm(o);dirty=false;setStatus('Loaded the latest version.','ok');render()}
  catch(e){setStatus(e.message,'err')}}
 /* ---------- serialize + validate ---------- */
+function cleanBlocks(a){return a.filter(b=>b.type==='photo'?b.id:b.type==='link'?(b.label||'').trim():(b.text||'').trim()).map(b=>b.type==='photo'?{type:'photo',id:b.id,caption:(b.caption||'').trim()}:b.type==='link'?{type:'link',label:b.label.trim(),url:(b.url||'').trim()}:{type:b.type,text:b.text.trim()})}
 function serialize(){
  const used=allIds(),alts={};Object.keys(S.alts).forEach(k=>{if(used.has(k)&&S.alts[k]&&S.alts[k].trim())alts[k]=S.alts[k].trim()});
- const o={name:S.name,instagram:S.instagram.replace(/^@/,''),email:S.email,phone:S.phone,location:S.location,openingPhoto:S.openingPhoto,enterText:S.enterText,imageFolder:S.imageFolder,
-  about:{photo:S.about.photo,paragraphs:S.about.paragraphs.filter(p=>p.trim()),facts:S.about.facts.filter(f=>f[0].trim()||f[1].trim())},
-  contact:{photo:S.contact.photo,intro:S.contact.intro||'',topics:S.contact.topics.filter(t=>t.trim()),formEndpoint:S.contact.formEndpoint||((S.contact.formKey||'').trim()?'https://api.web3forms.com/submit':''),formKey:(S.contact.formKey||'').trim()},
-  categories:S.categories.map(c=>({slug:c.slug,name:c.name,line:c.line,photos:c.photos,cover:c.cover||c.photos[0]})),alts};
+ const o={name:S.name,instagram:S.instagram.trim().replace(/^@/,''),email:S.email,phone:S.phone,location:S.location,openingPhoto:S.openingPhoto,enterText:S.enterText,imageFolder:S.imageFolder,
+  copyright:S.copyright.trim(),
+  pages:S.pages.map(p=>({slug:p.slug,title:p.title,menu:p.menu!==false,blocks:cleanBlocks(p.blocks)})),
+  about:{photo:S.about.photo,paragraphs:S.about.paragraphs.filter(p=>p.trim()),facts:S.about.facts.filter(f=>f[0].trim()||f[1].trim()),extra:cleanBlocks(S.about.extra)},
+  contact:{photo:S.contact.photo,intro:S.contact.intro||'',topics:S.contact.topics.filter(t=>t.trim()),extra:cleanBlocks(S.contact.extra),formEndpoint:S.contact.formEndpoint||((S.contact.formKey||'').trim()?'https://api.web3forms.com/submit':''),formKey:(S.contact.formKey||'').trim()},
+  categories:S.categories.map(c=>({slug:c.slug,name:c.name,line:c.line,note:(c.note||'').trim(),photos:c.photos,cover:c.cover||c.photos[0],extra:cleanBlocks(c.extra)})),alts};
  return HEADER+'const SITE = '+JSON.stringify(o,null,2)+';\n'}
 function validate(){
  if(!S.name.trim())return 'Add your name on the Home tab.';
@@ -123,6 +130,10 @@ function validate(){
  if(!S.categories.length)return 'Keep at least one collection.';
  for(const c of S.categories){if(!c.name.trim())return 'Every collection needs a name.';if(!c.photos.length)return '"'+c.name+'" has no photos. Add one or delete the collection.'}
  const slugs=S.categories.map(c=>c.slug);if(new Set(slugs).size!==slugs.length)return 'Two collections share a web address. Rename one.';
+ const used=new Set(RESERVED.concat(slugs));
+ for(const p of S.pages){if(!(p.title||'').trim())return 'Every page needs a title.'}
+ for(const p of S.pages){if(!p.slug){p.slug=pageSlug(p.title)}if(used.has(p.slug))return 'The page "'+p.title+'" has a web address that is already taken. Rename the page.';used.add(p.slug)}
+ for(const a of allBlocks())for(const b of a){if(b.type==='link'&&(b.label||'').trim()&&!/^(https?:\/\/|mailto:|tel:|#|\/)/i.test((b.url||'').trim()))return 'The link "'+b.label+'" needs an address that starts with https://'}
  return ''}
 async function publish(){
  if(busy)return;
@@ -143,18 +154,34 @@ async function publish(){
  }catch(err){setStatus(err.message||String(err),'err')}
  busy=false;$('#pub').disabled=false;render()}
 /* ---------- views ---------- */
+
+function blockEd(path){const a=getPath(S,path);
+ return a.map((b,k)=>{const P=path+'.'+k;let body='';
+  if(b.type==='heading')body=`<label class="f">Heading<input data-path="${P}.text" value="${esc(b.text||'')}"></label>`;
+  else if(b.type==='text')body=`<label class="f">Text (leave a blank line between paragraphs)<textarea data-path="${P}.text">${esc(b.text||'')}</textarea></label>`;
+  else if(b.type==='photo')body=`<div class="prev">${b.id?imgTag(b.id):''}</div><label class="f">Photo<select data-path="${P}.id">${photoOptions(b.id)}</select></label><label class="f">Caption (optional)<input data-path="${P}.caption" value="${esc(b.caption||'')}"></label>`;
+  else body=`<div class="row"><label class="f grow">Button text<input data-path="${P}.label" value="${esc(b.label||'')}"></label><label class="f grow">Web address<input data-path="${P}.url" value="${esc(b.url||'')}" placeholder="https://"></label></div>`;
+  return `<div class="blk"><b class="bk">${{heading:'Heading',text:'Text',photo:'Photo',link:'Link button'}[b.type]||b.type}</b>${body}<div class="tools"><button data-act="bup" data-p="${path}" data-k="${k}"${k===0?' disabled':''}>Move up</button><button data-act="bdown" data-p="${path}" data-k="${k}"${k===a.length-1?' disabled':''}>Move down</button><button data-act="bdel" data-p="${path}" data-k="${k}">Remove</button></div></div>`}).join('')
+ +`<div class="tools addrow"><button data-act="badd" data-p="${path}" data-t="heading">+ Heading</button><button data-act="badd" data-p="${path}" data-t="text">+ Text</button><button data-act="badd" data-p="${path}" data-t="link">+ Link button</button><label class="add inl"><input type="file" accept="image/*" multiple hidden data-bphoto="${path}">+ Photo</label></div>`}
+function vPages(){return `<h1>Pages</h1><p class="sub">Add your own pages, such as Prints, Press or Services. Each one appears in the menu at the top of your site. Build a page from headings, text, photos and link buttons.</p>`+
+ S.pages.map((p,i)=>`<section class="card"><div class="row"><label class="f grow">Page title<input data-path="pages.${i}.title" value="${esc(p.title)}"></label><label class="f">Show in menu<select data-path="pages.${i}.menu"><option value="true"${p.menu!==false?' selected':''}>Yes</option><option value="false"${p.menu===false?' selected':''}>No (link only)</option></select></label></div>
+ <p class="sub">Web address: <b>#${esc(p.slug||'(set when you publish)')}</b></p>
+ ${blockEd('pages.'+i+'.blocks')}
+ <div class="tools">${confirmDel==='p'+i?`<button class="danger" data-act="pdel2" data-i="${i}">Yes, delete this page</button><button data-act="cdelno">Keep it</button>`:`<button data-act="pdel" data-i="${i}">Delete page</button>`}</div></section>`).join('')+`<button data-act="padd">+ New page</button>`}
+function extraBox(path,t){return `<h1 style="margin-top:1.6em">Extra content</h1><p class="sub">${t}</p>`+blockEd(path)}
 function vCollections(){return `<h1>Collections</h1><p class="sub">Each collection is a page on your site. The star marks the photo shown for it on the gallery carousel. Use the arrows to reorder.</p>`+
  S.categories.map((c,i)=>`<section class="card"><div class="row"><label class="f grow">Name<input data-path="categories.${i}.name" value="${esc(c.name)}"></label><label class="f grow">Short line<input data-path="categories.${i}.line" value="${esc(c.line)}"></label></div>
  <div class="tools"><button data-act="cup" data-i="${i}"${i===0?' disabled':''}>Move up</button><button data-act="cdown" data-i="${i}"${i===S.categories.length-1?' disabled':''}>Move down</button>${confirmDel===i?`<button class="danger" data-act="cdel2" data-i="${i}">Yes, delete it</button><button data-act="cdelno">Keep it</button>`:`<button data-act="cdel" data-i="${i}">Delete collection</button>`}</div>
+ <label class="f">Text under the title (optional)<textarea data-path="categories.${i}.note">${esc(c.note||'')}</textarea></label>
  <div class="photos">${c.photos.map((id,j)=>`<figure class="ph${c.cover===id?' cover':''}"><div class="im">${imgTag(id)}</div><div class="pt"><button data-act="pl" data-i="${i}" data-j="${j}"${j===0?' disabled':''} aria-label="Move earlier">&#9664;</button><button data-act="pr" data-i="${i}" data-j="${j}"${j===c.photos.length-1?' disabled':''} aria-label="Move later">&#9654;</button><button data-act="star" data-i="${i}" data-j="${j}">${c.cover===id?'&#9733; Cover':'&#9734; Cover'}</button><button data-act="prem" data-i="${i}" data-j="${j}" aria-label="Remove from collection">&#10005;</button></div><input class="alt" data-alt="${esc(id)}" placeholder="Describe this photo" value="${esc(S.alts[id]||'')}"></figure>`).join('')}
- <label class="add"><input type="file" accept="image/*" multiple hidden data-add="${i}">+ Add photos</label></div></section>`).join('')+`<button data-act="cadd">+ New collection</button>`}
+ <label class="add"><input type="file" accept="image/*" multiple hidden data-add="${i}">+ Add photos</label></div>${extraBox('categories.'+i+'.extra','Headings, text, photos or links shown below the photos of this collection.')}</section>`).join('')+`<button data-act="cadd">+ New collection</button>`}
 function vAbout(){const a=S.about;return `<h1>About</h1><p class="sub">The text on your About page. The first paragraph is shown larger.</p>
  <label class="f">Photo<select data-path="about.photo">${photoOptions(a.photo)}</select></label><div class="prev">${a.photo?imgTag(a.photo):''}</div>
  ${a.paragraphs.map((p,i)=>`<label class="f">Paragraph ${i+1}<textarea data-path="about.paragraphs.${i}">${esc(p)}</textarea></label><div class="tools"><button data-act="apdel" data-i="${i}">Remove paragraph ${i+1}</button></div>`).join('')}
  <div class="tools"><button data-act="apadd">+ Add paragraph</button></div>
  <h1 style="margin-top:1.6em">Details list</h1><p class="sub">The small list under your text, such as School or Athletics.</p>
  ${a.facts.map((f,i)=>`<div class="pair"><label class="f">Label<input data-path="about.facts.${i}.0" value="${esc(f[0])}"></label><label class="f">Text<input data-path="about.facts.${i}.1" value="${esc(f[1])}"></label><div class="tools"><button data-act="fdel" data-i="${i}">Remove</button></div></div>`).join('')}
- <div class="tools"><button data-act="fadd">+ Add detail</button></div>`}
+ <div class="tools"><button data-act="fadd">+ Add detail</button></div>${extraBox('about.extra','Add more headings, text, photos or links to your About page, shown below your paragraphs.')}`}
 function vContact(){const c=S.contact;return `<h1>Contact</h1><p class="sub">What visitors see on the Contact page. The form opens an email to the address below.</p>
  <label class="f">Email address<input type="email" data-path="email" value="${esc(S.email)}"></label>
  <label class="f">Phone (optional)<input data-path="phone" value="${esc(S.phone)}"></label>
@@ -165,10 +192,11 @@ function vContact(){const c=S.contact;return `<h1>Contact</h1><p class="sub">Wha
  <h1 style="margin-top:1.4em">Send messages to my inbox</h1><p class="sub">Paste the access key from web3forms.com here and messages from your Contact page arrive straight in your email. Leave the key empty to use the visitor's email app instead.</p>
  <label class="f">Web3Forms access key<input data-path="contact.formKey" value="${esc(c.formKey||'')}" placeholder="paste key here"></label>
  <label class="f">Form address (leave as is)<input data-path="contact.formEndpoint" value="${esc(c.formEndpoint||'')}"></label>
- <label class="f">Photo<select data-path="contact.photo">${photoOptions(c.photo)}</select></label><div class="prev">${c.photo?imgTag(c.photo):''}</div>`}
+ <label class="f">Photo<select data-path="contact.photo">${photoOptions(c.photo)}</select></label><div class="prev">${c.photo?imgTag(c.photo):''}</div>${extraBox('contact.extra','Add more headings, text, photos or links to your Contact page, shown under your details.')}`}
 function vHome(){return `<h1>Home</h1><p class="sub">The first screen visitors see.</p>
  <label class="f">Your name<input data-path="name" value="${esc(S.name)}"></label>
  <label class="f">Word under your name<input data-path="enterText" value="${esc(S.enterText)}"></label>
+ <label class="f">Copyright line at the bottom of every page (use {year} for the current year)<input data-path="copyright" value="${esc(S.copyright)}" placeholder="© {year} Your Name. All rights reserved."></label>
  <label class="f">Opening photo<select data-path="openingPhoto">${photoOptions(S.openingPhoto)}</select></label><div class="prev">${S.openingPhoto?imgTag(S.openingPhoto):''}</div>`}
 function vSettings(){return `<h1>Settings</h1><p class="sub">The editor saves straight to your GitHub repository, and Vercel then updates your site. It needs a personal access token, which works like a password for this one repository. It is saved only in this browser, so do this on your own devices.</p>
  <label class="f">Repository (owner/name)<input id="s-repo" value="${esc(cfg.repo)}"></label>
@@ -180,11 +208,12 @@ function vSettings(){return `<h1>Settings</h1><p class="sub">The editor saves st
  <p class="sub">Never share the token or paste it into a chat. If it leaks, delete it on that same GitHub page.</p>`}
 function render(){
  $('#tabs').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('');
- const v={collections:vCollections,about:vAbout,contact:vContact,home:vHome,settings:vSettings}[tab]();$('#main').innerHTML=v;
+ const v={collections:vCollections,pages:vPages,about:vAbout,contact:vContact,home:vHome,settings:vSettings}[tab]();$('#main').innerHTML=v;
  const h=$('#hd').offsetHeight;document.documentElement.style.setProperty('--hh',h+'px')}
 /* ---------- events ---------- */
 const move=(a,i,d)=>{const j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]};
-function slugFor(name){let b=name.toLowerCase().replace(/[^a-z]/g,'')||'collection';if(['home','gallery','about','contact'].includes(b))b+='s';let s=b,n=1;const u=S.categories.map(c=>c.slug);while(u.includes(s))s=b+(++n);return s}
+function pageSlug(title){let b=title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'page';let s=b,n=1;while(S.pages.some(p=>p.slug===s)||RESERVED.includes(s)||S.categories.some(c=>c.slug===s))s=b+'-'+(++n);return s}
+function slugFor(name){let b=name.toLowerCase().replace(/[^a-z]/g,'')||'collection';if(RESERVED.includes(b)||S.pages.some(p=>p.slug===b))b+='s';let s=b,n=1;const u=S.categories.map(c=>c.slug);while(u.includes(s))s=b+(++n);return s}
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-tab],[data-act]');if(!t)return;
  if(t.dataset.tab){tab=t.dataset.tab;confirmDel=-1;render();window.scrollTo(0,0);return}
@@ -196,6 +225,11 @@ document.addEventListener('click',e=>{
  else if(a==='pl'){move(C.photos,j,-1)}else if(a==='pr'){move(C.photos,j,1)}
  else if(a==='star'){C.cover=C.photos[j]}
  else if(a==='prem'){const id=C.photos[j];C.photos.splice(j,1);if(C.cover===id)C.cover=C.photos[0]||'';if(pending[id]&&!allIds().has(id)){URL.revokeObjectURL(pending[id].url);delete pending[id]}}
+ else if(a==='padd'){S.pages.push({slug:'',title:'New page',menu:true,blocks:[{type:'heading',text:'A heading'},{type:'text',text:'Write something here.'}]})}
+ else if(a==='pdel'){confirmDel='p'+i;render();return}else if(a==='pdel2'){S.pages.splice(i,1);confirmDel=-1}
+ else if(a==='badd'){const L=getPath(S,t.dataset.p),ty=t.dataset.t;L.push(ty==='link'?{type:'link',label:'',url:''}:{type:ty,text:''})}
+ else if(a==='bup'||a==='bdown'){move(getPath(S,t.dataset.p),+t.dataset.k,a==='bup'?-1:1)}
+ else if(a==='bdel'){getPath(S,t.dataset.p).splice(+t.dataset.k,1)}
  else if(a==='apadd'){S.about.paragraphs.push('')}else if(a==='apdel'){S.about.paragraphs.splice(i,1)}
  else if(a==='fadd'){S.about.facts.push(['',''])}else if(a==='fdel'){S.about.facts.splice(i,1)}
  else if(a==='ssave'){const r=$('#s-repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,''),b=$('#s-branch').value.trim()||'main',tk=$('#s-token').value.trim();
@@ -209,11 +243,12 @@ document.addEventListener('click',e=>{
  else return;
  markDirty();render()});
 document.addEventListener('input',e=>{const t=e.target;
- if(t.dataset.path){setPath(S,t.dataset.path,t.value);markDirty()}
+ if(t.dataset.path){setPath(S,t.dataset.path,t.dataset.path.endsWith('.menu')?t.value!=='false':t.value);markDirty()}
  else if(t.dataset.alt){S.alts[t.dataset.alt]=t.value;markDirty()}
  else if('topics' in t.dataset){S.contact.topics=t.value.split('\n');markDirty()}});
 document.addEventListener('change',async e=>{const t=e.target;
- if(t.tagName==='SELECT'&&t.dataset.path){render();return}
+ if(t.tagName==='SELECT'&&t.dataset.path){setPath(S,t.dataset.path,t.dataset.path.endsWith('.menu')?t.value!=='false':t.value);markDirty();render();return}
+ if(t.dataset.bphoto){const L=getPath(S,t.dataset.bphoto),files=[...t.files];t.value='';if(!files.length)return;let n=0;for(const f of files){setStatus('Preparing photo '+(++n)+' of '+files.length+'…');try{const p=await processFile(f),id=uniqueId(f.name);pending[id]=p;L.push({type:'photo',id,caption:''})}catch(x){setStatus(x.message,'err');render();return}}markDirty();setStatus('Photo added. Click Publish changes to put it on your site.');render();return}
  if(t.dataset.add!=null){const C=S.categories[+t.dataset.add],files=[...t.files];t.value='';if(!files.length)return;
   let n=0;for(const f of files){setStatus('Preparing photo '+(++n)+' of '+files.length+'…');
    try{const p=await processFile(f),id=uniqueId(f.name);pending[id]=p;C.photos.push(id);if(!C.cover)C.cover=id}catch(x){setStatus(x.message,'err');render();return}}

@@ -30,6 +30,7 @@
 .nf{}.ms{padding:7vh clamp(16px,5vw,80px) 14vh}
 .ms .hd{text-align:center;margin-bottom:9vh}.ms h1{font-weight:400;font-size:clamp(1.8rem,4.6vw,3.6rem);letter-spacing:.34em;text-indent:.34em;text-transform:uppercase;margin:0}
 .ms .hd p{color:var(--dim);font-size:.74rem;letter-spacing:.3em;text-transform:uppercase;margin-top:1.6em}
+.ms .bt,.ms .bh,.ms .bp,.ms .bl{max-width:760px;margin-left:auto;margin-right:auto}.ms .bt{text-align:center}.ms .bt p{margin-left:auto;margin-right:auto}.ms .bl{text-align:center}
 .cols{columns:3;column-gap:clamp(16px,3vw,52px)}
 .cols a{display:block;break-inside:avoid;margin-bottom:clamp(16px,3vw,52px);opacity:0;transform:translateY(28px);transition:opacity 1.2s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .cols a.in{opacity:1;transform:none}
@@ -54,7 +55,7 @@ gallery(m){let k=0,busy=0;const n=C.length;
  addEventListener('keydown',e=>{if(e.key==='ArrowRight')set(k+1);if(e.key==='ArrowLeft')set(k-1);if(e.key==='Enter')location.hash=C[k].slug},o);
  let tx=null;m.addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});m.addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>45)set(k+(d<0?1:-1));tx=null})},
 category(m,c){
- m.innerHTML=`<section class="ms"><div class="hd"><h1>${esc(c.name)}</h1><p>${esc(c.line)}</p></div><div class="cols">${c.photos.map(id=>`<a class="ph" data-open="${id}" href="#${c.slug}">${P(id)}</a>`).join('')}</div><a class="back" href="#gallery">All collections</a></section>`;
+ m.innerHTML=`<section class="ms"><div class="hd"><h1>${esc(c.name)}</h1><p>${esc(c.line)}</p></div>${c.note?Site.blocks([{type:'text',text:c.note}]):''}<div class="cols">${c.photos.map(id=>`<a class="ph" data-open="${id}" href="#${c.slug}">${P(id)}</a>`).join('')}</div>${Site.blocks(c.extra)}<a class="back" href="#gallery">All collections</a></section>`;
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{root:m,threshold:.12});
  $$('.cols a',m).forEach((a,i)=>{a.style.transitionDelay=(i%3)*.12+'s';io.observe(a)});Site.sig.signal.addEventListener('abort',()=>io.disconnect())}
 };

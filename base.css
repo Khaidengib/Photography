@@ -90,3 +90,16 @@ nav a{font-weight:300}.brand span{font-weight:300}
 .facts{display:grid;gap:0;margin:2.2em 0 0;max-width:34em;border-top:1px solid #222}
 .facts div{display:grid;grid-template-columns:8.5em 1fr;gap:14px;padding:13px 0;border-bottom:1px solid #222;font-size:.9rem;color:var(--soft);font-weight:300}
 .facts dt{font-size:.68rem;letter-spacing:.26em;text-transform:uppercase;color:var(--dim);padding-top:3px}
+
+nav{min-width:0;overflow-x:auto;scrollbar-width:none}nav a{white-space:nowrap}
+nav a.ig{display:flex;align-items:center;padding:8px 0;color:var(--dim)}nav a.ig:hover{color:#fff}nav a.ig svg{width:19px;height:19px}
+#ft{flex:none;min-height:36px;display:flex;align-items:center;justify-content:center;padding:7px 14px;font-size:.66rem;letter-spacing:.14em;line-height:1.4;color:#6a6a6a;background:#000;text-align:center;position:relative;z-index:6}
+.bh{font-family:var(--disp);font-weight:400;font-size:clamp(1.3rem,2.4vw,1.8rem);letter-spacing:.08em;margin:2em 0 .6em}
+.bt p{color:var(--soft);line-height:1.8;font-size:1.02rem;margin-bottom:1.1em;max-width:36em;font-weight:300}
+.bp{margin:2em 0}.bp .pic{width:auto;max-width:100%;max-height:80dvh;margin:0 auto}
+.bp figcaption{text-align:center;color:var(--dim);font-size:.82rem;letter-spacing:.12em;margin-top:12px}
+.bl{margin:1.4em 0}.bl a{font-size:.76rem;letter-spacing:.26em;text-transform:uppercase;border:1px solid #fff;padding:14px 28px;display:inline-block;transition:background .3s,color .3s}.bl a:hover{background:#fff;color:#000}
+.extra .bh:first-child{margin-top:2.4em}
+.pgw{max-width:900px;margin:0 auto;padding:6vh clamp(18px,6vw,60px) 10vh}
+.pgw h1{text-align:center;text-transform:uppercase;letter-spacing:.3em;text-indent:.3em;font-size:clamp(1.5rem,4vw,2.8rem);margin-bottom:1.4em}
+@media (max-width:760px){#ft{font-size:.62rem;letter-spacing:.1em}}
