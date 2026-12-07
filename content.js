@@ -5,7 +5,7 @@
    =========================================================================== */
 const SITE = {
   "name": "Khaiden Gibson",
-  "instagram": "kgibphoto",
+  "instagram": "   Kgibphoto",
   "email": "khaidengib@outlook.com",
   "phone": "",
   "location": "",
