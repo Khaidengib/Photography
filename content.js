@@ -5,15 +5,15 @@
    =========================================================================== */
 const SITE = {
   "name": "Khaiden Gibson",
-  "instagram": "   Kgibphoto",
+  "instagram": "Kgibphoto",
   "email": "khaidengib@outlook.com",
   "phone": "",
   "location": "",
   "openingPhoto": "clouds",
-  "enterText": "© 2026 Khaiden Gibson. All photographs are protected by copyright.",
-  "copyright": "\u00a9 {year} Khaiden Gibson. All rights reserved.",
-  "pages": [],
+  "enterText": "",
   "imageFolder": "",
+  "copyright": "© {year} Khaiden Gibson. All rights reserved.",
+  "pages": [],
   "about": {
     "photo": "fog",
     "paragraphs": [
@@ -39,7 +39,8 @@ const SITE = {
         "Also",
         "Acting, trombone, economics"
       ]
-    ]
+    ],
+    "extra": []
   },
   "contact": {
     "photo": "mist",
@@ -51,6 +52,7 @@ const SITE = {
       "Print inquiry",
       "Something else"
     ],
+    "extra": [],
     "formEndpoint": "https://api.web3forms.com/submit",
     "formKey": "c03d9b30-c826-487d-8fb7-035a51834309"
   },
@@ -59,6 +61,7 @@ const SITE = {
       "slug": "watchers",
       "name": "Watchers",
       "line": "They saw you first.",
+      "note": "",
       "photos": [
         "eyes",
         "clouds",
@@ -68,12 +71,14 @@ const SITE = {
         "closet",
         "robe"
       ],
-      "cover": "eyes"
+      "cover": "eyes",
+      "extra": []
     },
     {
       "slug": "offerings",
       "name": "Offerings",
       "line": "Things left on the altar.",
+      "note": "",
       "photos": [
         "lamp",
         "heart",
@@ -81,24 +86,28 @@ const SITE = {
         "dried",
         "helmet"
       ],
-      "cover": "lamp"
+      "cover": "lamp",
+      "extra": []
     },
     {
       "slug": "illusions",
       "name": "Illusions",
       "line": "Look twice.",
+      "note": "",
       "photos": [
         "frame",
         "drip",
         "hearts",
         "swabs"
       ],
-      "cover": "frame"
+      "cover": "frame",
+      "extra": []
     },
     {
       "slug": "crossings",
       "name": "Crossings",
       "line": "Somewhere between here and there.",
+      "note": "",
       "photos": [
         "gate",
         "truck",
@@ -107,7 +116,8 @@ const SITE = {
         "tree",
         "fog"
       ],
-      "cover": "gate"
+      "cover": "gate",
+      "extra": []
     }
   ],
   "alts": {
