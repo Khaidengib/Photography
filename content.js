@@ -10,7 +10,7 @@ const SITE = {
   "phone": "",
   "location": "",
   "openingPhoto": "clouds",
-  "enterText": "Enter",
+  "enterText": "Enter Copyright © 2026 Khaiden Gibson. All rights reserved.",
   "imageFolder": "",
   "about": {
     "photo": "fog",
